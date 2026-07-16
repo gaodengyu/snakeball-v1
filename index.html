@@ -1,0 +1,145 @@
+            <!-- 返回首页确认弹窗 -->
+            <section id="backHomeModal" class="overlay" style="display:none;">
+              <div class="overlay-panel" style="min-width:300px;max-width:96vw;text-align:center;">
+                <h2>返回首页</h2>
+                <p style="color:var(--muted);margin:18px 0 24px 0;">确定要返回游戏首页吗？当前进度将丢失。</p>
+                <div style="display:flex;gap:18px;justify-content:center;">
+                  <button id="confirmBackHomeBtn" style="padding:10px 32px;border-radius:8px;background:#4de0ff;color:#0c101c;font-weight:700;border:none;cursor:pointer;">确定</button>
+                  <button id="cancelBackHomeBtn" style="padding:10px 32px;border-radius:8px;background:rgba(255,255,255,0.08);color:#fff;font-weight:600;border:2px solid #fff;cursor:pointer;">取消</button>
+                </div>
+              </div>
+            </section>
+        <!-- 游戏首页弹窗 -->
+        <section id="homeModal" class="overlay" style="display:flex;">
+          <div class="overlay-panel" style="min-width:340px;max-width:96vw;text-align:center;">
+            <h1 style="font-size:2.5em;margin-bottom:0.2em;letter-spacing:0.04em;">球蛇大作战</h1>
+            <p style="color:var(--muted);font-size:1.1em;margin-bottom:1.2em;">一款融合成长、对抗与技巧的休闲竞技小游戏。<br>吃球变强，灵活操作，挑战AI，成为最强球蛇！</p>
+            <div style="display:flex;flex-direction:column;gap:18px;margin:28px 0 18px 0;align-items:center;">
+              <button id="startGameBtn" style="font-size:1.2em;padding:12px 38px;border-radius:8px;background:#4de0ff;color:#0c101c;font-weight:700;border:none;box-shadow:0 2px 12px #4de0ff44;cursor:pointer;">开始游戏</button>
+              <button id="levelEntryBtn" style="font-size:1.1em;padding:10px 32px;border-radius:8px;background:rgba(77,224,255,0.13);color:#4de0ff;font-weight:600;border:2px solid #4de0ff;cursor:pointer;">选择关卡</button>
+              <button id="tutorialEntryBtn" style="font-size:1.1em;padding:10px 32px;border-radius:8px;background:rgba(255,255,255,0.08);color:#fff;font-weight:600;border:2px solid #fff;cursor:pointer;">新手教程</button>
+            </div>
+            <div style="color:var(--muted);font-size:0.98em;margin-top:18px;">操作：WASD/方向键/鼠标移动，Q加长，E缩短，空格合体，F喷射，V/鼠标左键加速</div>
+          </div>
+        </section>
+    <!-- 关卡选择弹窗 -->
+    <section id="levelSelectModal" class="overlay" style="display:none;">
+      <div class="overlay-panel">
+        <h2>选择关卡</h2>
+        <ul id="levelList" style="text-align:left;line-height:2;padding-left:0;list-style:none;"></ul>
+        <div class="guide-actions">
+          <button id="closeLevelSelectBtn" type="button">返回</button>
+        </div>
+      </div>
+    </section>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>球蛇大作战 | The SnakeBall Battle</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <canvas id="gameCanvas" aria-label="The SnakeBall Battle game canvas"></canvas>
+
+    <header class="hud">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <div>
+          <strong>球蛇大作战</strong>
+          <small>The SnakeBall Battle</small>
+        </div>
+      </div>
+
+      <div class="stats" aria-live="polite">
+        <div>
+          <span>质量</span>
+          <strong id="massValue">0</strong>
+        </div>
+        <div>
+          <span>长度</span>
+          <strong id="lengthValue">0</strong>
+        </div>
+        <div>
+          <span>排行</span>
+          <strong id="rankValue">1/1</strong>
+        </div>
+      </div>
+
+      <div class="merge-meter" title="Space merge energy">
+        <span id="mergeFill"></span>
+      </div>
+
+      <div class="length-meters">
+        <div class="charge-meter lengthen-meter" title="Q lengthen">
+          <b>Q</b>
+          <span id="lengthenFill"></span>
+        </div>
+        <div class="charge-meter shorten-meter" title="E shorten">
+          <b>E</b>
+          <span id="shortenFill"></span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="homeButton" type="button" title="返回首页" style="font-weight:900;font-size:1.2em;">🏠</button>
+        <button id="tutorialButton" type="button" title="Tutorial">?</button>
+        <button id="pauseButton" type="button" title="Pause">II</button>
+        <button id="restartButton" type="button" title="Restart">&#8635;</button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <section id="gameOver" class="overlay" hidden>
+      <div class="overlay-panel">
+        <h1>球蛇被吃掉了</h1>
+        <p id="finalScore">质量 0</p>
+        <button id="playAgainButton" type="button">再来一局</button>
+      </div>
+    </section>
+
+    <!-- 新手引导弹窗 -->
+    <section id="guideModal" class="overlay" style="display:none;">
+      <div class="overlay-panel">
+        <h2>新手引导</h2>
+        <ul style="text-align:left;line-height:2;">
+          <li>WASD 或 方向键/鼠标移动蛇头</li>
+          <li>Q：加长蛇身（有冷却）</li>
+          <li>E：缩短蛇身（有冷却）</li>
+          <li>空格：合体冲刺（消耗能量）</li>
+          <li>F：喷射质量球；V 或鼠标左键：加速</li>
+          <li>吃掉小球变大，避开比你大的蛇和障碍</li>
+        </ul>
+        <div class="guide-actions">
+          <button id="startTutorialBtn" type="button">开始教程关卡</button>
+          <button id="closeGuideBtn" type="button">直接开始游戏</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="tutorialPanel" class="tutorial-panel" hidden>
+      <strong id="tutorialTitle">教程关卡</strong>
+      <p id="tutorialDesc">完成目标以推进步骤</p>
+      <small id="tutorialProgress">步骤 1/1</small>
+      <small id="tutorialMetric">当前进度：0%</small>
+      <div id="tutorialHint" class="tutorial-hint"></div>
+      <div class="tutorial-actions">
+        <button id="skipTutorialStepBtn" type="button">跳过当前步骤</button>
+        <button id="exitTutorialBtn" type="button">退出教程</button>
+      </div>
+    </aside>
+
+    <section id="tutorialSummary" class="overlay" hidden>
+      <div class="overlay-panel">
+        <h2>教程已完成</h2>
+        <p id="tutorialSummaryTime">总用时：0.0 秒</p>
+        <p id="tutorialSummarySkipped">跳过步骤：0</p>
+        <button id="tutorialSummaryDoneBtn" type="button">进入正式对局</button>
+      </div>
+    </section>
+
+    <script src="./game.js"></script>
+  </body>
+</html>
